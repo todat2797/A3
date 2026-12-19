@@ -1,0 +1,76 @@
+#include <iostream>
+#include <string>
+#include <memory>
+using namespace std;
+class PhuongTien {
+protected:
+    string bienSo;
+public:
+    PhuongTien(string bs) {
+        bienSo = bs;
+    }
+    string getBienSo() const {
+        return bienSo;
+    }
+    virtual double tinhPhi(double soGio, double donGia) const = 0;
+    virtual int kichThuocChiem() const = 0;
+    virtual string getLoaiXe() const = 0;
+    virtual ~PhuongTien() {}
+};
+class XeHaiBanh : public PhuongTien {
+public:
+    XeHaiBanh(string bs) : PhuongTien(bs) {}
+    double tinhPhi(double soGio, double donGia) const override {
+        return soGio * donGia;
+    }
+    int kichThuocChiem() const override {
+        return 1;
+    }
+    string getLoaiXe() const override {
+        return "Xe hai banh";
+    }
+};
+class XeMay : public XeHaiBanh {
+public:
+    XeMay(string bs) : XeHaiBanh(bs) {}
+    string getLoaiXe() const override {
+        return "Xe may";
+    }
+};
+class XeDien : public XeMay {
+public:
+    XeDien(string bs) : XeMay(bs) {}
+    string getLoaiXe() const override {
+        return "Xe dien";
+    }
+};
+class XeOTo : public PhuongTien {
+public:
+    XeOTo(string bs) : PhuongTien(bs) {}
+    double tinhPhi(double soGio, double donGia) const override {
+        return soGio * donGia;
+    }
+    int kichThuocChiem() const override {
+        return 4;
+    }
+    string getLoaiXe() const override {
+        return "O to";
+    }
+};
+class PhuongTienFactory {
+public:
+    static unique_ptr<PhuongTien> taoPhuongTien(
+        int loai, string bienSo
+    ) {
+        switch (loai) {
+            case 1:
+                return make_unique<XeMay>(bienSo);
+            case 2:
+                return make_unique<XeDien>(bienSo);
+            case 3:
+                return make_unique<XeOTo>(bienSo);
+            default:
+                return nullptr;
+        }
+    }
+};
