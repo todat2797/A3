@@ -60,7 +60,6 @@ public:
         }
         return time(nullptr) <= it->second;
     }
-    // Dem so cho trong
     int soChoTrong() const {
         int dem = 0;
         for (const auto &cho : dsCho) {
