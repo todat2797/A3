@@ -1,0 +1,129 @@
+
+#include <iostream>
+#include <string>
+#include <memory>
+#include <cmath>
+using namespace std;
+
+// ================= BANG GIA =================
+class BangGia {
+public:
+    virtual double tinhPhi(double gio) = 0;
+    virtual ~BangGia() {}
+};
+
+// Tinh theo gio
+class BangGiaTheoGio : public BangGia {
+public:
+    double tinhPhi(double gio) override {
+        return ceil(gio) * 5000;
+    }
+};
+
+// Tinh theo luot
+class BangGiaTheoLuot : public BangGia {
+public:
+    double tinhPhi(double gio) override {
+        return 10000;
+    }
+};
+
+// Tinh bac thang
+class BangGiaBacThang : public BangGia {
+public:
+    double tinhPhi(double gio) override {
+        if (gio <= 1)
+            return 10000;
+
+        return 10000 + ceil(gio - 1) * 5000;
+    }
+};
+
+// ================= CHO DO =================
+// PhuongTien da duoc khai bao o phan 2
+class ChoDo {
+private:
+    int tongO;
+    int daDung;
+
+public:
+    ChoDo(int tong) {
+        tongO = tong;
+        daDung = 0;
+    }
+
+    bool conCho(const PhuongTien& xe) {
+        return daDung + xe.kichThuocChiem() <= tongO;
+    }
+
+    void themXe(const PhuongTien& xe) {
+        daDung += xe.kichThuocChiem();
+    }
+
+    void traCho(const PhuongTien& xe) {
+        daDung -= xe.kichThuocChiem();
+    }
+
+    int soOTrong() {
+        return tongO - daDung;
+    }
+
+    int soODaDung() {
+        return daDung;
+    }
+};
+
+// ============== PHUONG TIEN FACTORY ==============
+class PhuongTienFactory {
+public:
+    static unique_ptr<PhuongTien>
+    taoXe(int loai, string bs) {
+
+        switch (loai) {
+        case 1:
+            return make_unique<XeMay>(bs);
+
+        case 2:
+            return make_unique<XeDien>(bs);
+
+        case 3:
+            return make_unique<XeOTo>(bs);
+
+        default:
+            return nullptr;
+        }
+    }
+};
+
+int main() {
+
+    // Kiem tra Strategy
+    unique_ptr<BangGia> gia;
+
+    gia = make_unique<BangGiaTheoGio>();
+    cout << "Theo gio: "
+         << gia->tinhPhi(2) << endl;
+
+    gia = make_unique<BangGiaTheoLuot>();
+    cout << "Theo luot: "
+         << gia->tinhPhi(2) << endl;
+
+    gia = make_unique<BangGiaBacThang>();
+    cout << "Bac thang: "
+         << gia->tinhPhi(2) << endl;
+
+    // Kiem tra ChoDo
+    ChoDo cho(10);
+
+    auto xe = PhuongTienFactory::taoXe(3, "30A12345");
+
+    if (xe != nullptr && cho.conCho(*xe)) {
+        cho.themXe(*xe);
+        cout << "Da them xe!" << endl;
+    }
+
+    cout << "So o trong: "
+         << cho.soOTrong() << endl;
+
+    return 0;
+}
